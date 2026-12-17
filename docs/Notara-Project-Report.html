@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Notara — Project Status & Architecture Report</title>
+<style>
+  :root {
+    --canvas: #FAF9F7;
+    --surface: #FFFFFF;
+    --ink: #1C1C1C;
+    --muted: #6B7280;
+    --divider: #E6E5E0;
+    --accent: #D95D39;
+    --verified: #0F766E;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 40px 20px;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.6;
+    font-size: 14px;
+  }
+  .page {
+    max-width: 900px;
+    margin: 0 auto;
+    background: var(--surface);
+    border: 1px solid var(--divider);
+    padding: 48px;
+  }
+  h1 { font-size: 28px; margin: 0 0 6px; letter-spacing: -0.02em; }
+  h2 { font-size: 19px; margin: 34px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--divider); }
+  h3 { font-size: 15px; margin: 20px 0 8px; }
+  p { margin: 8px 0; }
+  .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 24px; }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--divider);
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .badge.orange { color: var(--accent); border-color: var(--accent); }
+  .badge.teal { color: var(--verified); border-color: var(--verified); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0 18px;
+    font-size: 13px;
+  }
+  th, td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--divider);
+    vertical-align: top;
+  }
+  th { background: var(--canvas); font-weight: 600; }
+  code, pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+  }
+  code {
+    background: #F3F2EE;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  pre {
+    background: #F3F2EE;
+    border: 1px solid var(--divider);
+    padding: 12px 14px;
+    border-radius: 6px;
+    overflow-x: auto;
+    line-height: 1.45;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin: 12px 0;
+  }
+  .box {
+    border: 1px solid var(--divider);
+    padding: 14px;
+    border-radius: 6px;
+    background: var(--canvas);
+  }
+  .box h4 { margin: 0 0 6px; font-size: 13px; }
+  ul { margin: 6px 0 12px 18px; padding: 0; }
+  li { margin: 4px 0; }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+  .footer {
+    margin-top: 40px;
+    padding-top: 14px;
+    border-top: 1px solid var(--divider);
+    color: var(--muted);
+    font-size: 12px;
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .page { border: none; padding: 24px; max-width: 100%; }
+    h2 { page-break-after: avoid; }
+    table, pre, .box { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1>Notara</h1>
+  <div class="subtitle">
+    Campus Notice Board &amp; Day-of Event Reminder · Project Status &amp; Architecture Report<br/>
+    Workspace: <code>D:\notara</code> · Local-first build · Prepared for resume / placement review
+  </div>
+
+  <span class="badge orange">Frontend: Built &amp; Tested (17 tests)</span>
+  <span class="badge teal">Backend: Built &amp; Tested (12 tests)</span>
+  <span class="badge">Storage: LocalStorage + SQLite</span>
+
+  <h2>1. Executive Summary</h2>
+  <p>
+    <strong>Notara</strong> is a minimalist, calm campus notice board and day-of reminder system designed for a
+    Class Representative (CR) to keep students updated on official college circulars, exams, placements,
+    workshops, events, extracurriculars, and holidays.
+  </p>
+  <p>
+    We built the project in two completed phases:
+  </p>
+  <ul>
+    <li><strong>Frontend (React + TypeScript + Tailwind + PWA):</strong> Fully working local-only application with 12 dynamic seed notices, Feed view with “Today” spotlight, category filters, search, detail drawer, Calendar view, CR Desk moderation, client-side <code>.ics</code> export, localStorage persistence, URL-synced state, accessibility, offline PWA support, and 17 passing Vitest tests.</li>
+    <li><strong>Backend (Python + FastAPI + SQLModel + SQLite):</strong> Complete REST API with 12 deterministic seeded notices, CRUD + filtering, server-side <code>.ics</code> export using <code>icalendar</code>, reset CLI, Ruff + mypy + 12 passing pytest tests, and verified live Uvicorn smoke test.</li>
+  </ul>
+  <p class="muted small">
+    Current integration state: Frontend currently runs in local-only mode (localStorage repository). The backend API is ready and tested; wiring the frontend to fetch from the backend is the next optional integration step.
+  </p>
+
+  <h2>2. Languages &amp; Technologies Used</h2>
+  <table>
+    <thead>
+      <tr><th>Layer</th><th>Technology / Language</th><th>Purpose / Why</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Frontend UI</td>
+        <td>React 18 + TypeScript (strict)</td>
+        <td>Component UI, type-safe props/state, no <code>any</code>.</td>
+      </tr>
+      <tr>
+        <td>Build Tool</td>
+        <td>Vite 5.4</td>
+        <td>Fast dev server and production bundling.</td>
+      </tr>
+      <tr>
+        <td>Styling</td>
+        <td>Tailwind CSS 3.4 + Inter + tabular-nums</td>
+        <td>Editorial minimalist design system, hairline borders, exact palette.</td>
+      </tr>
+      <tr>
+        <td>PWA / Offline</td>
+        <td>vite-plugin-pwa + Workbox</td>
+        <td>Manifest, service worker (<code>sw.js</code>), app-shell offline caching.</td>
+      </tr>
+      <tr>
+        <td>Frontend Tests</td>
+        <td>Vitest + React Testing Library + jsdom</td>
+        <td>17 tests covering dates, ICS, feed, drawer, CR Desk, URL state.</td>
+      </tr>
+      <tr>
+        <td>Backend API</td>
+        <td>Python 3.14 + FastAPI + Uvicorn</td>
+        <td>REST API, CORS, OpenAPI/Swagger docs, startup seeding.</td>
+      </tr>
+      <tr>
+        <td>Database / ORM</td>
+        <td>SQLModel (SQLAlchemy + Pydantic) + SQLite</td>
+        <td>Typed models that double as Pydantic schemas and DB tables.</td>
+      </tr>
+      <tr>
+        <td>ICS Export</td>
+        <td>icalendar (backend) + custom RFC 5545 (frontend)</td>
+        <td>Real calendar file generation for Google/Apple Calendar.</td>
+      </tr>
+      <tr>
+        <td>Backend Quality</td>
+        <td>Ruff, mypy, pytest, httpx</td>
+        <td>Linting, static type checking, 12 API/seed/ICS tests.</td>
+      </tr>
+      <tr>
+        <td>Tooling / OS</td>
+        <td>Windows PowerShell, VS Code, Git, npm</td>
+        <td>Local development on <code>D:\notara</code>.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>3. Monorepo Folder Structure</h2>
+<pre>D:\notara\
+├── .github\copilot-instructions.md
+├── docs\
+│   ├── backend-spec.md
+│   └── frontend-spec.md
+├── backend\
+│   ├── app\
+│   │   ├── main.py          # FastAPI app, CORS, startup seed, /api/health
+│   │   ├── models.py        # SQLModel Notice + Literal enums
+│   │   ├── schemas.py       # Request/response models
+│   │   ├── db.py            # SQLite engine, sessions, create_all
+│   │   ├── seed.py          # build_seed_notices(now) + --reset CLI
+│   │   ├── ics_export.py    # notice_to_ics() via icalendar
+│   │   └── routers\notices.py # CRUD + /ics routes
+│   ├── tests\
+│   │   ├── test_health.py
+│   │   ├── test_seed.py
+│   │   ├── test_ics.py
+│   │   └── test_api.py
+│   ├── pyproject.toml
+│   └── .env.example
+├── frontend\
+│   ├── src\
+│   │   ├── data\notices.ts  # Types + buildSeedNotices(now)
+│   │   ├── data\store.ts    # Local storage repository
+│   │   ├── hooks\useNotices.ts
+│   │   ├── lib\dates.ts     # Timezone-safe countdowns
+│   │   ├── lib\ics.ts       # Client-side .ics generator
+│   │   ├── lib\urlState.ts  # ?tab=&cat=&q=&id=&date=
+│   │   ├── components\...   # Nav, TodayStrip, Filters, Drawer, Calendar, CR Desk, Modal, Toast
+│   │   ├── App.tsx
+│   │   └── App.test.tsx
+│   ├── vite.config.ts
+│   ├── tailwind.config.js
+│   └── package.json         # Includes Rollup WASM override
+├── .gitignore
+├── LICENSE
+└── README.md</pre>
+
+  <h2>4. Frontend Deep Dive (What Is Built &amp; What Each File Does)</h2>
+
+  <h3>4.1 Design System</h3>
+  <ul>
+    <li><strong>Canvas:</strong> <code>#FAF9F7</code> · <strong>Surface:</strong> <code>#FFFFFF</code> · <strong>Text:</strong> <code>#1C1C1C</code> · <strong>Muted:</strong> <code>#6B7280</code> · <strong>Divider:</strong> <code>#E6E5E0</code></li>
+    <li><strong>Warm Orange <code>#D95D39</code>:</strong> strictly Today highlights, urgent deadlines, pinned markers.</li>
+    <li><strong>Deep Teal <code>#0F766E</code>:</strong> strictly Verified status and active reminder toggles.</li>
+    <li>No blue, no gradients, no drop shadows, no charts, no sidebar, no dashboard cards.</li>
+    <li>Inter font with <code>tabular-nums</code> for dates, times, and countdowns.</li>
+  </ul>
+
+  <h3>4.2 Key Frontend Modules</h3>
+  <table>
+    <thead><tr><th>File</th><th>Language</th><th>What It Does</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>src/data/notices.ts</code></td>
+        <td>TypeScript</td>
+        <td>Defines <code>Notice</code>, <code>NoticeCategory</code> (7 categories), <code>NoticeStatus</code>. Exports <code>buildSeedNotices(now)</code> generating 12 realistic notices relative to current local date: 2 today (one special occasion/holiday), 3 within 7 days, rest across month; 2 pinned, one Verified, one Updated.</td>
+      </tr>
+      <tr>
+        <td><code>src/data/store.ts</code></td>
+        <td>TypeScript</td>
+        <td>Swappable <code>NoticeRepository</code> using <code>localStorage</code> (<code>notara.notices.v1</code>), seeds on first load, persists CR edits (add/pin/verify/delete), keeps reminders in <code>notara.reminders.v1</code>.</td>
+      </tr>
+      <tr>
+        <td><code>src/hooks/useNotices.ts</code></td>
+        <td>TypeScript/React</td>
+        <td>React hook managing notices state, filtering, optimistic CR actions, reminder toggles, reset demo data.</td>
+      </tr>
+      <tr>
+        <td><code>src/lib/dates.ts</code></td>
+        <td>TypeScript</td>
+        <td>Pure timezone-safe countdown logic: Today, Tomorrow, In N days, short date (Dec 21), full date/time. Compares local midnight, handles DST/past dates.</td>
+      </tr>
+      <tr>
+        <td><code>src/lib/ics.ts</code></td>
+        <td>TypeScript</td>
+        <td>RFC 5545 client-side <code>.ics</code> generator: CRLF line endings, VCALENDAR/VEVENT, UID, DTSTAMP, DTSTART/DTEND (all-day VALUE=DATE or timed), SUMMARY, LOCATION, DESCRIPTION, escapes commas/semicolons/backslashes/newlines; triggers Blob download.</td>
+      </tr>
+      <tr>
+        <td><code>src/lib/urlState.ts</code></td>
+        <td>TypeScript</td>
+        <td>Syncs app state to URL query params without router: <code>?tab=feed|calendar|cr</code>, <code>?cat=</code>, <code>?q=</code>, <code>?id=</code>, <code>?date=YYYY-MM-DD</code>.</td>
+      </tr>
+      <tr>
+        <td><code>src/App.tsx</code> + components</td>
+        <td>TypeScript/React</td>
+        <td>Top bar, Feed view, Today spotlight strip, filter pills with counts, search, stacked notice rows, right slide-over Notice Drawer, Calendar monthly grid with dots and agenda, CR Desk moderation table, Add Notice modal, toasts, accessibility focus traps.</td>
+      </tr>
+      <tr>
+        <td><code>vite.config.ts</code> / PWA</td>
+        <td>TypeScript</td>
+        <td>Vite + React + Vitest + PWA plugin. Local <code>base: '/'</code>, manifest theme <code>#FAF9F7</code>, offline app shell. Generated <code>dist/sw.js</code> and <code>dist/manifest.webmanifest</code>.</td>
+      </tr>
+      <tr>
+        <td><code>src/App.test.tsx</code>, <code>src/lib/*.test.ts</code></td>
+        <td>TypeScript</td>
+        <td>17 Vitest tests covering countdowns, ICS escaping/CRLF, Feed filtering/search/empty state, Drawer Escape+focus return+share text, reminders persistence, CR Desk add/pin/verify/delete+Undo, URL round-trip, Calendar.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>4.3 Frontend User-Facing Features</h3>
+  <ul>
+    <li><strong>Feed (default):</strong> Today strip (exams/events/holidays/special occasions), category filter pills with counts, search, pinned-first notice list, countdown tags (Today orange), quiet status chips (Updated/Pinned/Verified), bell reminder toggles.</li>
+    <li><strong>Notice Detail Drawer:</strong> full body, date/time, location/mode, source, mock “Open Original PDF”, “Add to Calendar” (downloads real <code>.ics</code>), “Remind me on event day” toggle, “Copy share text” for WhatsApp, focus trap + Escape + focus return + scroll lock.</li>
+    <li><strong>Calendar:</strong> monthly grid, colored dots (orange Exams/Placements, teal Workshops/Events, charcoal Holidays/special occasions), date click updates agenda and <code>?date=</code>.</li>
+    <li><strong>CR Desk:</strong> minimalist table, Pin/Unpin, Mark Verified/Unverify, Delete with 5s Undo toast, “+ Add Notice” modal, “Reset demo data” to refresh relative-to-today seed.</li>
+    <li><strong>Offline &amp; PWA:</strong> app-shell caching after first load; “Offline” label when disconnected; write actions disabled offline.</li>
+    <li><strong>Accessibility:</strong> <code>aria-modal</code>, focus trap, Escape close, focus return, <code>aria-live="polite"</code> toasts, visible focus rings, respects <code>prefers-reduced-motion</code>.</li>
+  </ul>
+
+  <h3>4.4 Windows Workaround (Frontend)</h3>
+  <p>
+    Windows Application Control blocked Rollup’s native binary (<code>rollup.win32-x64-msvc.node</code>).
+    Fixed by adding a package override in <code>frontend/package.json</code>:
+  </p>
+<pre>"overrides": {
+  "rollup": "npm:@rollup/wasm-node@^4.0.0"
+}</pre>
+  <p>After reinstall, Vite uses the WebAssembly Rollup fallback. Typecheck, 17 tests, and production build all pass.</p>
+
+  <h2>5. Backend Deep Dive (What Is Built &amp; What Each File Does)</h2>
+
+  <h3>5.1 Key Backend Modules</h3>
+  <table>
+    <thead><tr><th>File</th><th>Language</th><th>What It Does</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>app/models.py</code></td>
+        <td>Python</td>
+        <td>SQLModel <code>Notice</code> table with all fields (id, title, summary, body, category, event_date, end_date, all_day, location, mode, source, source_url, status, is_special_occasion, pinned) + Literal enums <code>NoticeCategory</code>, <code>NoticeStatus</code>.</td>
+      </tr>
+      <tr>
+        <td><code>app/schemas.py</code></td>
+        <td>Python</td>
+        <td>Pydantic request/response schemas for create/patch operations.</td>
+      </tr>
+      <tr>
+        <td><code>app/db.py</code></td>
+        <td>Python</td>
+        <td>SQLite engine (<code>sqlite:///./notara.db</code>), session dependency, <code>create_all</code>.</td>
+      </tr>
+      <tr>
+        <td><code>app/seed.py</code></td>
+        <td>Python</td>
+        <td>Pure <code>build_seed_notices(now)</code> returning 12 deterministic notices (<code>seed-01</code>…<code>seed-12</code>): all 7 categories, 2 today (1 special occasion), 3 within next 7 days, rest across month, 2 pinned, Verified + Updated examples. CLI: <code>python -m app.seed --reset</code>.</td>
+      </tr>
+      <tr>
+        <td><code>app/ics_export.py</code></td>
+        <td>Python</td>
+        <td><code>notice_to_ics(notice) -&gt; bytes</code> using <code>icalendar</code>: valid VCALENDAR/VEVENT, UID, DTSTAMP, DTSTART/DTEND (all-day VALUE=DATE supported), SUMMARY, DESCRIPTION, LOCATION, proper escaping and CRLF.</td>
+      </tr>
+      <tr>
+        <td><code>app/routers/notices.py</code></td>
+        <td>Python</td>
+        <td>CRUD endpoints + <code>/ics</code> download + filtering by category and <code>q</code> substring search.</td>
+      </tr>
+      <tr>
+        <td><code>app/main.py</code></td>
+        <td>Python</td>
+        <td>FastAPI app, CORS from <code>ALLOWED_ORIGINS</code>, <code>/api/health</code>, startup seeding if DB empty, router registration, Swagger docs at <code>/docs</code>.</td>
+      </tr>
+      <tr>
+        <td><code>tests/test_*.py</code></td>
+        <td>Python</td>
+        <td>12 pytest tests: health, seed determinism/count/categories, ICS escaping/format, full API CRUD + filters + 404s using temp SQLite DB per test.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>5.2 API Contract</h3>
+  <table>
+    <thead><tr><th>Method</th><th>Endpoint</th><th>Purpose / Response</th></tr></thead>
+    <tbody>
+      <tr><td>GET</td><td><code>/api/health</code></td><td>Health check → <code>{"status":"ok"}</code></td></tr>
+      <tr><td>GET</td><td><code>/api/notices?category=&amp;q=</code></td><td>List notices; optional category filter + case-insensitive search on title/summary</td></tr>
+      <tr><td>GET</td><td><code>/api/notices/{id}</code></td><td>Single notice or 404</td></tr>
+      <tr><td>POST</td><td><code>/api/notices</code></td><td>Create notice (201), server generates UUID id</td></tr>
+      <tr><td>PATCH</td><td><code>/api/notices/{id}</code></td><td>Update <code>{pinned?, status?}</code></td></tr>
+      <tr><td>DELETE</td><td><code>/api/notices/{id}</code></td><td>Delete notice → 204</td></tr>
+      <tr><td>GET</td><td><code>/api/notices/{id}/ics</code></td><td>Download <code>text/calendar</code> attachment <code>notara-&lt;id&gt;.ics</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>5.3 Windows Workaround (Backend)</h3>
+  <p>
+    Windows Application Control also blocks SQLAlchemy’s compiled Cython DLL:
+    <code>.venv\Lib\site-packages\sqlalchemy\engine\_processors_cy.cp314-win_amd64.pyd</code>.
+    SQLAlchemy falls back to pure Python only if the DLL is absent. Rename it to
+    <code>_processors_cy.cp314-win_amd64.pyd.disabled</code> inside the backend <code>.venv</code>:
+  </p>
+<pre>cd D:\notara\backend
+.\.venv\Scripts\Activate.ps1
+$pyd = '.\.venv\Lib\site-packages\sqlalchemy\engine\_processors_cy.cp314-win_amd64.pyd'
+Rename-Item -LiteralPath $pyd -NewName '_processors_cy.cp314-win_amd64.pyd.disabled'
+python -m pytest -q</pre>
+  <p>This only affects the gitignored local <code>.venv</code>, not repo code.</p>
+
+  <h3>5.4 Backend Verification Results</h3>
+  <ul>
+    <li><strong>Ruff:</strong> clean.</li>
+    <li><strong>mypy app:</strong> clean.</li>
+    <li><strong>pytest:</strong> 12 passed.</li>
+    <li><strong>Live Uvicorn smoke test:</strong> <code>/docs</code> 200, <code>/api/notices</code> returns 12 items, <code>/api/notices/seed-01/ics</code> starts with <code>BEGIN:VCALENDAR</code>, OpenAPI exposes 7 operations.</li>
+  </ul>
+
+  <h2>6. Data Model (Shared Concept)</h2>
+  <table>
+    <thead><tr><th>Field</th><th>Type</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>string</td><td>Unique notice id (seed-01… or UUID)</td></tr>
+      <tr><td><code>title</code>, <code>summary</code>, <code>body</code></td><td>string</td><td>Feed headline/short line/full detail text</td></tr>
+      <tr><td><code>category</code></td><td>literal</td><td>Exams, Placements, Workshops, Events, Extracurricular, Holidays, Other</td></tr>
+      <tr><td><code>event_date</code>, <code>end_date?</code></td><td>ISO 8601 string</td><td>Event timing with local offset</td></tr>
+      <tr><td><code>all_day</code></td><td>boolean</td><td>All-day event handling in UI &amp; ICS</td></tr>
+      <tr><td><code>location?</code>, <code>mode?</code></td><td>string / enum</td><td>In-person / Online / Hybrid details</td></tr>
+      <tr><td><code>source</code>, <code>source_url?</code></td><td>string</td><td>Circular source / original PDF link</td></tr>
+      <tr><td><code>status?</code></td><td>Updated / Pinned / Verified</td><td>Quiet status chip</td></tr>
+      <tr><td><code>is_special_occasion</code>, <code>pinned</code></td><td>boolean</td><td>Holiday/special marker; pin sorting</td></tr>
+    </tbody>
+  </table>
+
+  <h2>7. Environment Variables &amp; Security</h2>
+  <ul>
+    <li><strong>No API keys or external services exist.</strong> No auth, no third-party APIs.</li>
+    <li><code>ALLOWED_ORIGINS</code> (backend): default <code>http://localhost:5173</code></li>
+    <li><code>DATABASE_URL</code> (backend): default <code>sqlite:///./notara.db</code></li>
+    <li><code>VITE_API_BASE</code> (frontend): default planned <code>http://localhost:8000</code> (currently frontend is local-only and does not call the backend yet)</li>
+  </ul>
+
+  <h2>8. Why Not Scrape the College Website Directly?</h2>
+  <p>
+    The college website is a public source, but it is document/HTML/PDF-oriented rather than a structured feed.
+    Notara’s backend adds normalization, CR moderation state (pin/verify/delete), caching/offline behavior,
+    reminder integration, and a stable API contract. Future ingestion (manual CR entry, email/RSS,
+    or a server-side scraper creating draft notices) can plug into the same <code>Notice</code> table without changing the frontend.
+  </p>
+
+  <h2>9. Commands Cheat Sheet (Windows PowerShell)</h2>
+<pre># Frontend verify
+cd D:\notara\frontend
+npm run typecheck
+npm run test -- --run
+npm run build
+npm run dev   # http://localhost:5173
+
+# Backend verify (after renaming blocked SQLAlchemy .pyd)
+cd D:\notara\backend
+.\.venv\Scripts\Activate.ps1
+python -m ruff check .
+python -m mypy app
+python -m pytest -q
+python -m uvicorn app.main:app --reload   # http://localhost:8000/docs
+
+# Smoke checks
+curl.exe http://localhost:8000/api/health
+curl.exe http://localhost:8000/api/notices
+curl.exe -s http://localhost:8000/api/notices/seed-01/ics</pre>
+
+  <h2>10. What Remains / Next Steps</h2>
+  <ol>
+    <li><strong>Commit current backend work</strong> in git after running the renamed-DLL pytest verification.</li>
+    <li><strong>Optional full-stack wiring:</strong> replace frontend <code>src/data/store.ts</code> local repository with a fetch-based <code>NoticeRepository</code> calling the FastAPI endpoints at <code>VITE_API_BASE</code>; keep reminders in localStorage; add optimistic updates + retry for cold starts.</li>
+    <li><strong>Push to GitHub</strong> from <code>D:\notara</code>, add CI workflow + Pages deploy workflow.</li>
+    <li><strong>Deploy:</strong> frontend to GitHub Pages (flip Vite <code>base</code> to <code>/notara/</code>, manifest scope/start_url <code>/notara/</code>); backend to Render using <code>render.yaml</code>; set <code>VITE_API_BASE</code> repo variable.</li>
+    <li><strong>README polish:</strong> live URLs, screenshots, architecture summary, and v2 auth/codegen notes.</li>
+  </ol>
+
+  <div class="footer">
+    Generated for the Notara project workspace <code>D:\notara</code>. Save as PDF via browser Print → Save as PDF.
+  </div>
+</div>
+</body>
+</html>
